@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Krikbuzz Live — Live Cricket Match Centre</title>
+    <meta
+      name="description"
+      content="International cricket broadcasting centre with live scores, ball-by-ball commentary, match statistics, over predictions, fan chat, and contextual match analysis."
+    />
+    <meta property="og:title" content="Krikbuzz Live — Live Cricket Match Centre" />
+    <meta
+      property="og:description"
+      content="International cricket broadcasting centre with live scores, ball-by-ball commentary, match statistics, over predictions, fan chat, and contextual match analysis."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#080B12" id="kb-theme-color" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('krikbuzz_theme');
+          var theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          var root = document.documentElement;
+          root.setAttribute('data-theme', theme);
+          root.classList.toggle('dark', theme === 'dark');
+          root.style.colorScheme = theme;
+          var meta = document.getElementById('kb-theme-color');
+          if (meta) {
+            meta.setAttribute('content', theme === 'dark' ? '#080B12' : '#F5F7FA');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-kb-bg text-kb-text antialiased selection:bg-kb-accent/25 selection:text-kb-text">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

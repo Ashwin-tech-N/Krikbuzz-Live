@@ -1,0 +1,229 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+/* Light theme semantic design tokens */
+:root {
+  color-scheme: light;
+  --kb-bg: #F5F7FA;
+  --kb-bg-secondary: #FFFFFF;
+  --kb-surface: #FFFFFF;
+  --kb-elevated: #EEF2F7;
+  --kb-text: #172033;
+  --kb-body: #334155;
+  --kb-muted: #5A677E;
+  --kb-border: #DFE5ED;
+  --kb-border-subtle: #E8EDF4;
+  --kb-accent: #2563EB;
+  --kb-accent-hover: #1D4ED8;
+  --kb-accent-text: #1D4ED8;
+  --kb-live: #E23B4D;
+  --kb-success: #13865D;
+  --kb-success-text: #0F6E4C;
+  --kb-chart-muted: #8292AB;
+  --kb-scrim-photo: rgba(245, 247, 250, 0.92);
+  --kb-backdrop: rgba(23, 32, 51, 0.45);
+  --kb-shimmer-a: #EEF2F7;
+  --kb-shimmer-b: #E2E8F0;
+}
+
+/* Dark theme semantic design tokens */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --kb-bg: #080B12;
+  --kb-bg-secondary: #0D121C;
+  --kb-surface: #131B28;
+  --kb-elevated: #192536;
+  --kb-text: #F5F7FA;
+  --kb-body: #CBD5E3;
+  --kb-muted: #98A6B8;
+  --kb-border: #253144;
+  --kb-border-subtle: rgba(37, 49, 68, 0.72);
+  --kb-accent: #397EFF;
+  --kb-accent-hover: #2D6EE8;
+  --kb-accent-text: #8FB7FF;
+  --kb-live: #FF4658;
+  --kb-success: #29C78A;
+  --kb-success-text: #63DEB0;
+  --kb-chart-muted: #98A6B8;
+  --kb-scrim-photo: rgba(8, 11, 18, 0.92);
+  --kb-backdrop: rgba(8, 11, 18, 0.78);
+  --kb-shimmer-a: #0D121C;
+  --kb-shimmer-b: #192536;
+}
+
+@theme inline {
+  --color-kb-bg: var(--kb-bg);
+  --color-kb-secondary: var(--kb-bg-secondary);
+  --color-kb-surface: var(--kb-surface);
+  --color-kb-elevated: var(--kb-elevated);
+  --color-kb-text: var(--kb-text);
+  --color-kb-body: var(--kb-body);
+  --color-kb-muted: var(--kb-muted);
+  --color-kb-border: var(--kb-border);
+  --color-kb-border-subtle: var(--kb-border-subtle);
+  --color-kb-accent: var(--kb-accent);
+  --color-kb-accent-hover: var(--kb-accent-hover);
+  --color-kb-accent-text: var(--kb-accent-text);
+  --color-kb-live: var(--kb-live);
+  --color-kb-success: var(--kb-success);
+  --color-kb-success-text: var(--kb-success-text);
+
+  --font-display: "Archivo", system-ui, -apple-system, sans-serif;
+  --font-sans: "Public Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--kb-bg);
+    color: var(--kb-text);
+    font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: var(--kb-bg);
+    color: var(--kb-text);
+    min-height: 100dvh;
+    overflow-x: clip;
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Archivo", system-ui, -apple-system, sans-serif;
+    text-wrap: balance;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--kb-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--kb-border);
+    border-radius: 2px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--kb-muted);
+  }
+}
+
+/* Smooth subtle surface transition only during user theme toggles */
+html.kb-theme-transition *,
+html.kb-theme-transition *::before,
+html.kb-theme-transition *::after {
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Broadcast tabular numerals */
+.tabular-score {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1, "lnum" 1;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Compact broadcast kicker style */
+.kb-kicker {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kb-muted);
+}
+
+/* Theme-aware hero stadium scrims */
+.kb-hero-scrim-x {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--kb-bg-secondary) 94%, transparent) 0%,
+    color-mix(in srgb, var(--kb-bg-secondary) 82%, transparent) 44%,
+    color-mix(in srgb, var(--kb-bg-secondary) 32%, transparent) 100%
+  );
+}
+
+.kb-hero-scrim-y {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--kb-bg-secondary) 24%, transparent) 0%,
+    transparent 38%,
+    color-mix(in srgb, var(--kb-bg-secondary) 82%, transparent) 100%
+  );
+}
+
+/* Subtle live indicator pulse strictly reserved for active live match feeds */
+@keyframes kb-live-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.kb-live-dot {
+  animation: kb-live-pulse 1.6s ease-in-out infinite;
+}
+
+/* Subtle settle transition for score updates */
+@keyframes kb-score-settle {
+  0% {
+    opacity: 0.6;
+    transform: translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.kb-score-update {
+  animation: kb-score-settle 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Skeleton loader */
+@keyframes kb-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.kb-skeleton {
+  background: linear-gradient(90deg, var(--kb-shimmer-a) 25%, var(--kb-shimmer-b) 50%, var(--kb-shimmer-a) 75%);
+  background-size: 200% 100%;
+  animation: kb-shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  body,
+  html.kb-theme-transition *,
+  html.kb-theme-transition *::before,
+  html.kb-theme-transition *::after {
+    transition: none !important;
+  }
+  .kb-live-dot,
+  .kb-score-update,
+  .kb-skeleton {
+    animation: none !important;
+  }
+}
