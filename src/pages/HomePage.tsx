@@ -23,11 +23,16 @@ import { TeamCrest } from '../components/common/TeamCrest';
 type FormatTab = 'ALL' | 'T20I' | 'ODI' | 'W-T20I';
 
 export function HomePage() {
-  const { data: matches, isLoading, isError, refetch } = useMatches();
+  const { data: rawMatches, isLoading, isError, refetch } = useMatches();
   const [formatFilter, setFormatFilter] = useState<FormatTab>('ALL');
 
+  const matches = useMemo(
+    () => (Array.isArray(rawMatches) ? rawMatches : []),
+    [rawMatches],
+  );
+
   const featured = useMemo(
-    () => matches?.find((m) => m.isFeatured) ?? matches?.[0],
+    () => matches.find((m) => m.isFeatured) ?? matches[0],
     [matches],
   );
 

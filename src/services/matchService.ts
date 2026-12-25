@@ -8,10 +8,11 @@ import type {
   ChatMessage,
   LeaderboardEntry,
   MatchDetail,
+  MatchStatus,
   MatchSummary,
   PredictionRecord,
 } from '../types';
-import { apiClient, IS_LIVE_API_ENABLED } from './apiClient';
+import { apiClient, getStoredToken, IS_LIVE_API_ENABLED } from './apiClient';
 
 /** Small artificial delay only when explicitly testing skeleton loaders */
 function delay(ms: number): Promise<void> {
@@ -66,20 +67,121 @@ export interface BackendChatItem {
   created_at: string;
 }
 
+export function mapBackendMatchToSummary(
+  item: BackendMatchItem,
+  index = 0,
+): MatchSummary {
+  const inn1 = item.innings_scores.find((s) => s.innings === 1);
+  const inn2 = item.innings_scores.find((s) => s.innings === 2);
+  const activeScore =
+    item.innings_scores.find((s) => s.innings === item.current_innings) ?? inn1;
+
+  const status: MatchStatus =
+    item.status === 'upcoming' || item.status === 'completed'
+      ? item.status
+      : 'live';
+
+  return {
+    id: item.id,
+    format: 'T20I',
+    status,
+    series: item.name,
+    venue: 'Live Broadcast Arena',
+    city: 'Match Centre',
+    statusNote: activeScore
+      ? `Innings ${item.current_innings} · ${activeScore.total_runs}/${activeScore.wickets} (${activeScore.overs} ov) · RR ${activeScore.run_rate.toFixed(2)}`
+      : `${item.team_a} vs ${item.team_b} · Live`,
+    startTimeLabel: status === 'live' ? 'LIVE NOW' : status.toUpperCase(),
+    isFeatured: index === 0,
+    home: {
+      code: item.team_a,
+      name: item.team_a,
+      shortName: item.team_a,
+      accentHex: '#1D4ED8',
+      score: inn1?.total_runs ?? 0,
+      wickets: inn1?.wickets ?? 0,
+      overs: inn1?.overs ?? '0.0',
+      runRate: inn1?.run_rate ?? 0,
+    },
+    away: {
+      code: item.team_b,
+      name: item.team_b,
+      shortName: item.team_b,
+      accentHex: '#0F766E',
+      score: inn2?.total_runs ?? inn1?.total_runs ?? 0,
+      wickets: inn2?.wickets ?? inn1?.wickets ?? 0,
+      overs: inn2?.overs ?? inn1?.overs ?? '0.0',
+      runRate: inn2?.run_rate ?? inn1?.run_rate ?? 0,
+      target: inn2 && inn1 ? inn1.total_runs + 1 : undefined,
+    },
+  };
+}
+
 export const matchService = {
   async getMatches(): Promise<MatchSummary[]> {
-    if (IS_LIVE_API_ENABLED) {
-      const { data } = await apiClient.get<MatchSummary[]>('/matches');
-      return data;
+    if (IS_LIVE_API_ENABLED && getStoredToken()) {
+      try {
+        const { data } = await apiClient.get<{ matches?: BackendMatchItem[] } | MatchSummary[]>(
+          '/matches',
+        );
+        if (Array.isArray(data)) {
+          return data;
+        }
+        if (data && Array.isArray(data.matches) && data.matches.length > 0) {
+          return data.matches.map((item, idx) => mapBackendMatchToSummary(item, idx));
+        }
+      } catch {
+        // Fall back to local fixtures if unauthenticated or backend unreachable
+      }
     }
     await delay(120);
     return DEMO_MATCH_SUMMARIES;
   },
 
   async getMatchDetail(matchId: string): Promise<MatchDetail | null> {
-    if (IS_LIVE_API_ENABLED) {
-      const { data } = await apiClient.get<MatchDetail>(`/matches/${matchId}`);
-      return data;
+    if (IS_LIVE_API_ENABLED && getStoredToken()) {
+      try {
+        const { data } = await apiClient.get<{ matches?: BackendMatchItem[] }>('/matches');
+        const found = data.matches?.find((m) => m.id === matchId) ?? data.matches?.[0];
+        if (found) {
+          const summary = mapBackendMatchToSummary(found, 0);
+          const template = DEMO_MATCH_DETAILS['ind-aus-3rd-t20'];
+          const { data: ballsRes } = await apiClient.get<{
+            balls: import('./offlineDb').CachedBallRecord[];
+          }>(`/matches/${found.id}/balls`, { params: { since: 0 } });
+          const recent = ballsRes.balls.slice(-12).map((b) =>
+            b.wicket
+              ? 'W'
+              : b.extra_type === 'wide'
+                ? 'Wd'
+                : b.extra_type === 'no_ball'
+                  ? 'Nb'
+                  : (String(Math.min(6, b.runs_batter)) as '0' | '1' | '2' | '3' | '4' | '6'),
+          );
+          return {
+            ...template,
+            ...summary,
+            currentInningsLabel: `Innings ${found.current_innings}`,
+            recentBalls: recent.length > 0 ? recent : template.recentBalls,
+            commentary: [...ballsRes.balls].reverse().slice(0, 30).map((b) => ({
+              id: String(b.id),
+              over: `${b.over_number}.${b.ball_number}`,
+              bowler: b.bowler,
+              batter: b.batter,
+              runs: b.total_runs,
+              outcome: b.wicket ? 'W' : (String(Math.min(6, b.runs_batter)) as '0' | '1' | '2' | '3' | '4' | '6'),
+              description: b.ai_commentary || b.commentary,
+              timestamp: new Date(b.created_at).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+              isKeyMoment: b.wicket || b.runs_batter >= 4,
+            })),
+          };
+        }
+      } catch {
+        // Fall back to demo detail on 401/network error
+      }
     }
     await delay(120);
     return DEMO_MATCH_DETAILS[matchId] ?? DEMO_MATCH_DETAILS['ind-aus-3rd-t20'] ?? null;
